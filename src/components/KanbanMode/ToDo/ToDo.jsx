@@ -1,11 +1,12 @@
 import { useState } from "react";
 
+import { Droppable } from "@hello-pangea/dnd";
 import { Button, Typography } from "neetoui";
 
 import AddTask from "../AddTask";
 import TaskCard from "../AddTask/TaskCard";
 
-const ToDo = ({ tasks, onAddTask, onDeleteTask, onUpdateStatus }) => {
+const ToDo = ({ tasks, onAddTask, onDeleteTask, onUpdateTask }) => {
   const [isAdding, setIsAdding] = useState(false);
 
   const handleAddTask = title => {
@@ -18,25 +19,37 @@ const ToDo = ({ tasks, onAddTask, onDeleteTask, onUpdateStatus }) => {
       <Typography className="mb-4 text-lg font-bold" style="h2">
         To-Do
       </Typography>
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        {tasks.map(task => (
-          <TaskCard
-            key={task.id}
-            task={task}
-            onDeleteTask={onDeleteTask}
-            onUpdateStatus={onUpdateStatus}
-          />
-        ))}
-        {isAdding && (
+      <Droppable droppableId="todo">
+        {provided => (
+          <div
+            ref={provided.innerRef}
+            {...provided.droppableProps}
+            className="min-h-0 flex-1 overflow-y-auto"
+          >
+            {tasks.map((task, index) => (
+              <TaskCard
+                index={index}
+                key={task.id}
+                task={task}
+                onDeleteTask={onDeleteTask}
+                onUpdateTask={onUpdateTask}
+              />
+            ))}
+            {provided.placeholder}
+          </div>
+        )}
+      </Droppable>
+      {isAdding && (
+        <div className="mt-3 flex-shrink-0">
           <AddTask
             onAddTask={handleAddTask}
             onCancel={() => setIsAdding(false)}
           />
-        )}
-      </div>
+        </div>
+      )}
       <div className="mt-4 flex-shrink-0">
         <Button
-          className="mt-auto py-3 text-xs text-gray-800 hover:text-blue-600 disabled:cursor-not-allowed disabled:text-gray-400"
+          className="py-3 text-xs text-gray-800 hover:text-blue-600"
           disabled={isAdding}
           style="secondary"
           type="button"

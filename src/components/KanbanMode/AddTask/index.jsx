@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Input, Button } from "neetoui";
+import { Button, Input } from "neetoui";
 
 const AddTask = ({ onAddTask, onCancel }) => {
   const [title, setTitle] = useState("");
@@ -21,24 +21,22 @@ const AddTask = ({ onAddTask, onCancel }) => {
     >
       <Input
         autoFocus
-        className="outline-none min-w-0 flex-1 bg-transparent text-xs"
+        className="min-w-0 flex-1 bg-transparent text-xs"
         placeholder="Enter task"
         type="text"
         value={title}
         onChange={event => setTitle(event.target.value)}
       />
       <Button
-        className="text-xs text-blue-600 hover:text-blue-800 disabled:cursor-not-allowed disabled:text-gray-400"
         disabled={!title.trim()}
+        size="small"
+        style="primary"
+        type="submit"
       >
         Add
       </Button>
-      <Button
-        className="text-xs text-gray-500 hover:text-red-500"
-        style="secondary"
-        onClick={onCancel}
-      >
-        ×
+      <Button size="small" style="secondary" type="button" onClick={onCancel}>
+        Cancel
       </Button>
     </form>
   );

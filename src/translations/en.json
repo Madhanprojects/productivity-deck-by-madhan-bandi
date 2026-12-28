@@ -1,0 +1,68 @@
+{
+  "app": {
+    "name": "Productivity desk"
+  },
+  "navigation": {
+    "kanban": "Kanban",
+    "news": "News"
+  },
+  "common": {
+    "add": "Add",
+    "cancel": "Cancel",
+    "search": "Search",
+    "save": "Save",
+    "clear": "Clear",
+    "apply": "Apply",
+    "close": "Close",
+    "loading": "Loading...",
+    "noResults": "No results found.",
+    "somethingWentWrong": "Something went wrong. Please try again."
+  },
+  "kanban": {
+    "title": "Kanban board",
+    "todo": "To do",
+    "inProgress": "In progress",
+    "done": "Done",
+    "addTask": "Add task",
+    "taskTitle": "Task title",
+    "taskPlaceholder": "Enter task title",
+    "deleteTask": "Delete task"
+  },
+  "tasks": {
+    "enterTask": "Enter task",
+    "addNewTask": "Add new task",
+    "noTasks": "No tasks yet"
+  },
+  "news": {
+    "title": "News mode",
+    "readMore": "Read more",
+    "searchPlaceholder": "Search for articles",
+    "filters": "Filters",
+    "categories": "Categories",
+    "searchCategories": "Search categories",
+    "publicationDate": "Publication date",
+    "sources": "News sources",
+    "searchSources": "Search news sources",
+    "applyFilters": "Apply filters",
+    "clearFilters": "Clear filters",
+    "noArticles": "No news articles found.",
+    "noArticlesDescription": "Try changing your search or filters.",
+    "loading": "Loading news...",
+    "error": "Unable to fetch news. Please try again.",
+    "errorDescription": "Please try again later.",
+    "noDescription": "No description available.",
+    "unknownAuthor": "Unknown author",
+    "sourcesError": "Unable to fetch news sources.",
+    "noSources": "No news sources found.",
+    "keyword": "Keyword or phrase",
+    "keywordPlaceholder": "Search news...",
+    "keywordError": "Maximum 500 characters allowed.",
+    "dateError": "Enter a valid publication date.",
+    "noCategories": "No categories found.",
+    "filterDescription": "Refine your news results"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "backToHome": "Back to home"
+  }
+}

@@ -1,9 +1,11 @@
 import { useState } from "react";
 
 import { Button, Input } from "neetoui";
+import { useTranslation } from "react-i18next";
 
 const AddTask = ({ onAddTask, onCancel }) => {
   const [title, setTitle] = useState("");
+  const { t } = useTranslation();
 
   const handleSubmit = event => {
     event.preventDefault();
@@ -22,7 +24,7 @@ const AddTask = ({ onAddTask, onCancel }) => {
       <Input
         autoFocus
         className="min-w-0 flex-1 bg-transparent text-xs"
-        placeholder="Enter task"
+        placeholder={t("tasks.enterTask")}
         type="text"
         value={title}
         onChange={event => setTitle(event.target.value)}
@@ -33,10 +35,10 @@ const AddTask = ({ onAddTask, onCancel }) => {
         style="primary"
         type="submit"
       >
-        Add
+        {t("common.add")}
       </Button>
       <Button size="small" style="secondary" type="button" onClick={onCancel}>
-        Cancel
+        {t("common.cancel")}
       </Button>
     </form>
   );

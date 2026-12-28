@@ -1,13 +1,13 @@
-import axiosInstance from "./axios";
+import axios from "axios";
 
-const fetchNews = params =>
-  axiosInstance.get("/top-headlines", {
-    params: {
-      ...params,
-      apiKey: process.env.REACT_APP_NEWS_API_KEY,
-    },
-  });
+const fetchNews = params => axios.get("/top-headlines", { params });
+const searchNews = params => axios.get("/everything", { params });
+const fetchSources = () => axios.get("/top-headlines/sources");
 
-const newsApi = { fetchNews };
+const newsApi = {
+  fetchNews,
+  searchNews,
+  fetchSources,
+};
 
 export default newsApi;

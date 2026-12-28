@@ -1,78 +1,122 @@
 import { useEffect, useState } from "react";
 
-import FilterPanel from "./FilterPanel";
-import NewsHeader from "./Header/Header";
-import NewsList from "./List";
+import { isEmpty } from "ramda";
+import { useHistory, useLocation } from "react-router-dom";
 
-import newsApi from "../../apis/news";
+import CategoryFilters from "./CategoryFilters";
+import { DEFAULT_SOURCES, INITIAL_PAGE } from "./constants";
+import FilterPanel from "./FilterPanel";
+import NewsHeader from "./Header";
+import NewsList from "./List";
+import { PAGE_SIZE } from "./List/constants";
+import { createEventHandlers } from "./utils";
+
+import useNews from "../../hooks/reactQuery/useNews";
+import useStoreNews from "../../stores/useStoreNews";
 
 const NewsMode = () => {
-  const [articles, setArticles] = useState([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState("");
   const [showFilters, setShowFilters] = useState(false);
+  const history = useHistory();
+  const location = useLocation();
 
-  const fetchNews = async filters => {
-    try {
-      setIsLoading(true);
-      setError("");
+  const sources = useStoreNews(state => state.sources);
+  const setSources = useStoreNews(state => state.setSources);
 
-      const categories = filters?.categories || [];
-      const keyword = filters?.keyword?.trim() || "";
-      const publicationDate = filters?.publicationDate || "";
+  const searchParams = new URLSearchParams(location.search);
+  const sourceParam = searchParams.get("sources");
 
-      const selectedCategories = categories.length ? categories : [null];
+  let selectedSources = sources;
 
-      const responses = await Promise.all(
-        selectedCategories.map(category =>
-          newsApi.fetchNews({
-            ...(keyword && { q: keyword }),
-            ...(category && { category }),
-            pageSize: 100,
-          })
-        )
-      );
+  if (sourceParam) {
+    selectedSources = sourceParam.split(",").map(id => {
+      const savedSource = sources.find(source => source.id === id);
 
-      let fetchedArticles = responses.flatMap(
-        response => response.data.articles || []
-      );
-
-      fetchedArticles = [
-        ...new Map(
-          fetchedArticles.map(article => [article.url, article])
-        ).values(),
-      ];
-
-      if (publicationDate) {
-        fetchedArticles = fetchedArticles.filter(article => {
-          const articleDate = article.publishedAt?.slice(0, 10);
-
-          return articleDate && articleDate >= publicationDate;
-        });
-      }
-
-      setArticles(fetchedArticles);
-    } catch (error) {
-      console.log("News API Error:", error.response?.data || error);
-
-      setError("Unable to fetch news. Please try again.");
-    } finally {
-      setIsLoading(false);
-    }
-  };
+      return savedSource || { id, name: id };
+    });
+  } else if (isEmpty(sources)) {
+    selectedSources = DEFAULT_SOURCES;
+  }
 
   useEffect(() => {
-    fetchNews({});
-  }, []);
+    if (sourceParam) {
+      setSources(selectedSources);
+    }
+  }, [sourceParam, selectedSources, setSources]);
+
+  const filters = {
+    keyword: searchParams.get("keyword") || "",
+    categories:
+      searchParams.get("categories")?.split(",").filter(Boolean) || [],
+    publicationDate: searchParams.get("publicationDate") || "",
+    page: Math.max(1, Number(searchParams.get("page")) || INITIAL_PAGE),
+    sources: selectedSources,
+  };
+
+  const { data, isLoading, isFetching, error } = useNews(filters);
+
+  const cappedTotalResults = Math.min(data?.totalResults || 0, 100);
+  const maxPages = Math.ceil(cappedTotalResults / PAGE_SIZE);
+
+  useEffect(() => {
+    if (!isLoading && maxPages > 0 && filters.page > maxPages) {
+      const params = new URLSearchParams(location.search);
+      params.set("page", String(INITIAL_PAGE));
+
+      history.replace({
+        pathname: location.pathname,
+        search: params.toString(),
+      });
+    }
+  }, [
+    filters.page,
+    maxPages,
+    isLoading,
+    history,
+    location.pathname,
+    location.search,
+  ]);
+
+  const {
+    handleApplyFilters,
+    handleClearFilters,
+    handlePageChange,
+    handleSearch,
+    handleSourcesChange,
+    handleCategoryRemove,
+    handleCategoryClear,
+  } = createEventHandlers({ filters, history, location, setSources });
 
   return (
-    <div className="min-h-screen bg-white p-6 font-sans">
-      <NewsHeader onFilterClick={() => setShowFilters(true)} />
-      <NewsList articles={articles} error={error} isLoading={isLoading} />
+    <div className="flex h-screen min-w-0 flex-col overflow-hidden bg-white">
+      <div className="z-30 shrink-0 border-b border-gray-200 bg-white px-6 py-5 shadow-sm">
+        <NewsHeader
+          keyword={filters.keyword}
+          onFilterClick={() => setShowFilters(true)}
+          onSearch={handleSearch}
+          onSourcesChange={handleSourcesChange}
+        />
+        <CategoryFilters
+          categories={filters.categories}
+          onClear={handleCategoryClear}
+          onRemove={handleCategoryRemove}
+        />
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto px-6 py-6">
+        <NewsList
+          articles={data?.articles || []}
+          currentPage={filters.page}
+          error={error}
+          isFetching={isFetching}
+          isLoading={isLoading}
+          totalResults={data?.totalResults || 0}
+          onPageChange={handlePageChange}
+        />
+      </div>
       {showFilters && (
         <FilterPanel
-          onApplyFilters={fetchNews}
-          onClearFilters={() => fetchNews({})}
+          initialValues={filters}
+          onApplyFilters={handleApplyFilters}
+          onClearFilters={handleClearFilters}
           onClose={() => setShowFilters(false)}
         />
       )}
